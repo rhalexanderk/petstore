@@ -1,0 +1,33 @@
+{
+	"id": "2abc88f9-9b07-49a6-97b8-038a0f44436b",
+	"name": "Petstore.env",
+	"values": [
+		{
+			"key": "baseUrl",
+			"value": "https://petstore.swagger.io/v2",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "petId",
+			"value": 87883727833,
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "orderId",
+			"value": 87883727833,
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "invalidPetId",
+			"value": 8788302736523123,
+			"type": "default",
+			"enabled": true
+		}
+	],
+	"_postman_variable_scope": "environment",
+	"_postman_exported_at": "2025-11-04T12:31:20.735Z",
+	"_postman_exported_using": "Postman/11.70.1"
+}

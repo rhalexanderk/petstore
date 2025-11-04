@@ -1,0 +1,697 @@
+{
+	"info": {
+		"_postman_id": "927c90a3-ba49-4553-9ae9-fae7f3a59c34",
+		"name": "Petstore",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "20843074"
+	},
+	"item": [
+		{
+			"name": "P01 - Create a Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Successful Creation)\r",
+							"pm.test(\"TC-P01 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-P01 Pet name is correct\", function () {\r",
+							"    var jsonData = pm.response.json(); \r",
+							"    \r",
+							"    // Memastikan nama Pet di respons cocok dengan yang dikirim\r",
+							"    pm.expect(jsonData.name).to.eql(\"Kucing Postman\");\r",
+							"});\r",
+							"\r",
+							"// --- API CHAINING (1/5): Menyimpan Pet ID ---\r",
+							"// Menyimpan ID Pet yang baru dibuat/dikirim ke variabel environment 'petId'\r",
+							"var responseJson = pm.response.json();\r",
+							"var createdPetId = responseJson.id; \r",
+							"\r",
+							"pm.environment.set(\"petId\", createdPetId);\r",
+							"console.log(\"Created Pet ID (P01): \" + createdPetId);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": {{petId}},\r\n    \"category\": {\r\n        \"id\": {{petId}},\r\n        \"name\": \"Cats\"\r\n    },\r\n    \"name\": \"Kucing Postman\",\r\n    \"photoUrls\": [\r\n        \"string\"\r\n    ],\r\n    \"tags\": [\r\n        {\r\n            \"id\": {{orderId}},\r\n            \"name\": \"Testing\"\r\n        }\r\n    ],\r\n    \"status\": \"available\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P02 - Get Created Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let maxTry = 3;\r",
+							"\r",
+							"for (let i = 1; i <= maxTry; i++) {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        break;\r",
+							"    }\r",
+							"}\r",
+							"// Assertion: Status Code (Successful Retrieval)\r",
+							"pm.test(\"TC-P02 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-P02 ID matches created Pet\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Memastikan ID Pet yang diterima cocok dengan ID yang disimpan di environment\r",
+							"    // Ini memverifikasi keberhasilan API Chaining\r",
+							"    pm.expect(jsonData.id).to.eql(pm.environment.get(\"petId\"));\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet/{{petId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"{{petId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P03 - Update Pet Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Successful Update)\r",
+							"pm.test(\"TC-P03 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-P03 Status is 'sold' and name updated\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // 1. Memastikan status Pet berhasil diubah menjadi \"sold\"\r",
+							"    pm.expect(jsonData.status).to.eql(\"sold\");\r",
+							"    \r",
+							"    // 2. Memastikan nama Pet berhasil diubah menjadi \"Kucing Diubah\"\r",
+							"    pm.expect(jsonData.name).to.eql(\"Kucing Diubah\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": {{petId}},\r\n    \"category\": {\r\n        \"id\": 1,\r\n        \"name\": \"Cats\"\r\n    },\r\n    \"name\": \"Kucing Diubah\",\r\n    \"photoUrls\": [\r\n        \"string\"\r\n    ],\r\n    \"tags\": [\r\n        {\r\n            \"id\": 10,\r\n            \"name\": \"Testing\"\r\n        }\r\n    ],\r\n    \"status\": \"sold\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P04 - Place Order",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Successful Order Placement)\r",
+							"pm.test(\"TC-P04 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// --- API CHAINING (3/5): Menyimpan Order ID ---\r",
+							"// Menyimpan ID Order yang baru dibuat/dikirim ke variabel environment 'orderId'\r",
+							"var responseJson = pm.response.json();\r",
+							"var createdOrderId = responseJson.id; \r",
+							"\r",
+							"pm.environment.set(\"orderId\", createdOrderId); \r",
+							"console.log(\"Created Order ID (P04): \" + createdOrderId);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": {{orderId}},\r\n    \"petId\": {{petId}},\r\n    \"quantity\": 1,\r\n    \"shipDate\": \"2025-11-04T07:12:45.000Z\",\r\n    \"status\": \"placed\",\r\n    \"complete\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/store/order",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"store",
+						"order"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P05 - Get Order Detail",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let maxTry = 3;\r",
+							"\r",
+							"for (let i = 1; i <= maxTry; i++) {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        break;\r",
+							"    }\r",
+							"}\r",
+							"pm.test(\"TC-P05 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"    \r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body & Chaining Verification\r",
+							"pm.test(\"TC-P05 Order details match environment variables\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // 1. Memastikan ID Order yang diterima cocok dengan ID Order yang tersimpan.\r",
+							"    pm.expect(jsonData.id).to.eql(pm.environment.get(\"orderId\"));\r",
+							"    \r",
+							"    // 2. Memastikan petId di respons order cocok dengan petId yang tersimpan.\r",
+							"    pm.expect(jsonData.petId).to.eql(pm.environment.get(\"petId\"));\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/store/order/{{orderId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"store",
+						"order",
+						"{{orderId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P06 - Find Pets by Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let maxTry = 3;\r",
+							"\r",
+							"for (let i = 1; i <= maxTry; i++) {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        break;\r",
+							"    }\r",
+							"}\r",
+							"// Assertion: Status Code\r",
+							"pm.test(\"TC-P06 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Structure\r",
+							"pm.test(\"TC-P06 Response body is a non-empty array\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Memastikan data yang diterima adalah Array\r",
+							"    pm.expect(Array.isArray(jsonData)).to.be.true;\r",
+							"    \r",
+							"    // Memastikan Array tidak kosong (memiliki lebih dari 0 elemen)\r",
+							"    pm.expect(jsonData.length).to.be.above(0);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/findByStatus?status=available",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"findByStatus"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "available"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "P07 - Delete Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let maxTry = 3;\r",
+							"\r",
+							"for (let i = 1; i <= maxTry; i++) {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        break;\r",
+							"    }\r",
+							"}\r",
+							"// Assertion: Status Code \r",
+							"pm.test(\"Status code is 200\", function () { \r",
+							"    pm.response.to.have.status(200); \r",
+							"}); \r",
+							"// Assertion: Response Body \r",
+							"pm.test(\"Message confirms Pet ID\", function () { \r",
+							"    var jsonData = pm.response.json(); \r",
+							"    pm.expect(jsonData.message).to.eql(pm.environment.get(\"petId\").toString()); \r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/{{petId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"{{petId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N01 - Get Non-Existent Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N01 Status code is 404 Not Found\", function () {\r",
+							"    pm.response.to.have.status(404);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-N01 Message confirms 'Pet not found'\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Memastikan isi pesan respons sesuai harapan\r",
+							"    pm.expect(jsonData.message).to.eql(\"Pet not found\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/{{invalidPetId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"{{invalidPetId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N02 - Invalid Pet Body",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N02 Status code is 500 Server Error\", function () {\r",
+							"    pm.response.to.have.status(500);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": \"yesy\",\r\n    \"name\": 3\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N03 - Update Non-Existent Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N03 Status code is 200 OK\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"id\": 238287382783,\r\n    \"name\": \"a\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/pet",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N04 - Get Non-Exsistent Order",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N04 Status code is 404 Not Found\", function () {\r",
+							"    pm.response.to.have.status(404);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-N04 Message confirms 'Order not found'\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Memastikan isi pesan respons sesuai harapan\r",
+							"    pm.expect(jsonData.message).to.eql(\"Order not found\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/store/order/999999999",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"store",
+						"order",
+						"999999999"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N05 - Delete With invalid ID Format",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N05 Status code is 404 Not Found\", function () {\r",
+							"    pm.response.to.have.status(404);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-N05 Message confirms invalid ID format\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.message).to.include(\"java.lang.NumberFormatException: For input string:\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/abc_invalid_id",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"abc_invalid_id"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N06 - Find By Invalid Status",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Assertion: Status Code (Negative Test)\r",
+							"pm.test(\"TC-N06 Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"Semua status bernilai invalid_status\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    jsonData.forEach(item => {\r",
+							"        pm.expect(item.status).to.eql(\"invalid_status\");\r",
+							"    });\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/findByStatus?status=invalid_status",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"findByStatus"
+					],
+					"query": [
+						{
+							"key": "status",
+							"value": "invalid_status"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "N07 - Get Deleted Pet",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let maxTry = 3;\r",
+							"\r",
+							"for (let i = 1; i <= maxTry; i++) {\r",
+							"    if (pm.response.code === 404) {  \r",
+							"        break;      \r",
+							"    }\r",
+							"}\r",
+							"// Assertion: Status Code (Negative Test after Deletion)\r",
+							"pm.test(\"TC-N07 Status code is 404 Not Found (Validation of Delete)\", function () {\r",
+							"    pm.response.to.have.status(404);\r",
+							"});\r",
+							"\r",
+							"// Assertion: Response Body Content\r",
+							"pm.test(\"TC-N07 Message is 'Pet not found'\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    \r",
+							"    // Memastikan pesan respons mengonfirmasi bahwa Pet tidak ditemukan\r",
+							"    pm.expect(jsonData.message).to.eql(\"Pet not found\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}/pet/{{petId}}",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"pet",
+						"{{petId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
